@@ -2,6 +2,13 @@
 
 A self-hosted dashboard for a single Proxmox VE node with wired broadband and an optional dedicated Wi-Fi adapter. See seven days of interface usage, track a provider allowance, inspect recent route changes and optionally compare traffic from a local Proxmox Backup Server VM. The dashboard uses Python's standard library and inline graphics. No web build, package registry, CDN or cloud account is required.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/images/dashboard.png">
+  <img src="docs/images/dashboard.gif" alt="Lab Hotspot dashboard showing broadband quota, LAN and Wi-Fi usage, PBS traffic, switching history and connection details">
+</picture>
+
+This preview uses fictional readings, network names and addresses. [Watch the 15-second tour](docs/images/dashboard.gif) or [open the still screenshot](docs/images/dashboard.png).
+
 **Start in monitor mode.** Installation copies files and leaves every service stopped. The dashboard binds to IPv4 loopback. You can try it without root or a Proxmox host. Wi-Fi failover is experimental and requires separate enrollment and activation. This community project is unaffiliated with Proxmox.
 
 **Experimental release.** The automated checks exercise simulated routes and a staged installation. Physical Wi-Fi failover has not been verified on a separate Proxmox node. Start with the offline demo and use a noncritical standalone node for your first trial.

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check an explicit source allowlist. Never print matched private values."""
 import argparse
+import hashlib
 from pathlib import Path
 import re
 import subprocess
@@ -18,6 +19,12 @@ packaging/hotspot-failover.timer packaging/wpa-hotspot.service
 scripts/daily_usage.py scripts/demo.py scripts/release_check.py scripts/site.py scripts/test.sh
 tests/test_daily_usage.py tests/test_failover.sh tests/test_site.py
 """.split())
+# Only these reviewed captures with fictional data may ship as binary files.
+MEDIA = {
+    "docs/images/dashboard.gif": "9f4c81a2e8126ac8778f065d0080336bbf993321e71c5d707c7b6c5bfa4a719a",
+    "docs/images/dashboard.png": "0a805da90cd8b69db98ef5faf962c896a32c58c32b8623ae6917db75a3c0e771",
+}
+FILES.update(MEDIA)
 RULES = {
     "private IPv4": r"(?<![.\d])(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d+\.\d+\b",
     "device address": r"\bwlx[0-9a-f]{12}\b|\b(?!02:00:00:00:00:01\b)(?:[a-f0-9]{2}:){5}[a-f0-9]{2}\b",
@@ -51,13 +58,18 @@ def inspect(root, staged=False):
     for name in sorted(expected):
         path = root/name
         data = path.read_bytes()
-        if b"\0" in data or len(data) > 400000:
-            raise ValueError(f"{name}: binary or oversized file")
         if staged:
             record = subprocess.check_output(["git", "ls-files", "--stage", "--", name], cwd=root)
             if not record.startswith((b"100644 ", b"100755 ")) or data != subprocess.check_output(
                     ["git", "show", ":"+name], cwd=root):
                 raise ValueError(f"Staged file mismatch: {name}")
+        if name in MEDIA:
+            if hashlib.sha256(data).hexdigest() != MEDIA[name]:
+                raise ValueError(f"{name}: unreviewed dashboard media")
+            files[name] = data
+            continue
+        if b"\0" in data or len(data) > 400000:
+            raise ValueError(f"{name}: binary or oversized file")
         text = data.decode("utf-8")
         if name == "LICENSE" and not (text.startswith("MIT License\n\nCopyright (c) ")
                                       and "Permission is hereby granted, free of charge" in text
@@ -80,7 +92,7 @@ def main():
     parser.add_argument("--zip", type=Path, help="write a new ZIP outside this tree")
     args = parser.parse_args()
     files = inspect(ROOT, args.staged)
-    print(f"Checked {len(files)} source files. Review the content and publication identity manually.")
+    print(f"Checked {len(files)} distribution files. Review the content and publication identity manually.")
     if args.zip:
         if args.zip.resolve().is_relative_to(ROOT):
             raise ValueError("Choose an archive destination outside the source tree")

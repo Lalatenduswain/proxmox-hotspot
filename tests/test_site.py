@@ -72,6 +72,14 @@ class InstallTests(unittest.TestCase):
                 shutil.copyfile(ROOT/name, sample/name)
             cmd = [sys.executable, "-IB", str(sample/"scripts/release_check.py")]
             subprocess.run(cmd, check=True, capture_output=True)
+            for filename in ("dashboard.gif", "dashboard.png"):
+                asset = sample/"docs/images"/filename
+                original = asset.read_bytes()
+                asset.write_bytes(original + b"changed")
+                result = subprocess.run(cmd, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(b"unreviewed dashboard media", result.stderr)
+                asset.write_bytes(original)
             license_path = sample/"LICENSE"
             notice = license_path.read_bytes()
             license_path.unlink()
