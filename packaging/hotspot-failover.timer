@@ -1,0 +1,10 @@
+[Unit]
+Description=Check uplinks every minute
+
+[Timer]
+OnActiveSec=15s
+OnUnitActiveSec=60s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

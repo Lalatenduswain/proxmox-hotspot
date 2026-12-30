@@ -1,0 +1,16 @@
+[Unit]
+Description=Dedicated Wi-Fi standby association
+After=network.target
+ConditionPathExists=/etc/hotspot-console/wpa.conf
+
+[Service]
+UMask=0077
+EnvironmentFile=/etc/hotspot-console/site.env
+ExecStartPre=/usr/bin/python3 -IB /opt/proxmox-hotspot/scripts/site.py radio
+ExecStartPre=/usr/sbin/sysctl -qw net/ipv6/conf/${HOTSPOT_WIFI}/accept_ra=0 net/ipv6/conf/${HOTSPOT_WIFI}/disable_ipv6=1
+ExecStart=/usr/sbin/wpa_supplicant -i ${HOTSPOT_WIFI} -c /etc/hotspot-console/wpa.conf
+Restart=on-failure
+RestartSec=20
+
+[Install]
+WantedBy=multi-user.target

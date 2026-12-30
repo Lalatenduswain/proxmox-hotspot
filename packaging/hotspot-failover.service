@@ -1,0 +1,11 @@
+[Unit]
+Description=Check primary and backup uplinks
+After=network-online.target wpa-hotspot.service
+ConditionPathExists=/etc/hotspot-console/armed
+
+[Service]
+Type=oneshot
+UMask=0077
+EnvironmentFile=/etc/hotspot-console/site.env
+ExecStart=/usr/local/sbin/hotspot-failover.sh
+TimeoutStartSec=180

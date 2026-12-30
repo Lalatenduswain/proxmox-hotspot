@@ -1,0 +1,17 @@
+[Unit]
+Description=Local hotspot dashboard
+After=network.target
+ConditionPathExists=/etc/hotspot-console/auth.json
+
+[Service]
+Type=simple
+UMask=0077
+EnvironmentFile=/etc/hotspot-console/site.env
+ExecStartPre=/usr/bin/python3 -IB /opt/proxmox-hotspot/scripts/site.py check
+ExecStart=/usr/bin/python3 -IB /opt/proxmox-hotspot/console/hotspot-console.py serve
+Restart=on-failure
+RestartSec=10
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
